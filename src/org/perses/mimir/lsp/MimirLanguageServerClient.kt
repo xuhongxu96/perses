@@ -21,10 +21,25 @@ import org.eclipse.lsp4j.PublishDiagnosticsParams
 import org.eclipse.lsp4j.RegistrationParams
 import org.eclipse.lsp4j.ShowMessageRequestParams
 import org.eclipse.lsp4j.UnregistrationParams
+import org.eclipse.lsp4j.jsonrpc.services.JsonNotification
 import org.eclipse.lsp4j.services.LanguageClient
 import java.util.concurrent.CompletableFuture
 
 class MimirLanguageServerClient : LanguageClient {
+  val serverIsReady = CompletableFuture<Unit>()
+
+  class ServerStatusParams {
+    var quiescent: Boolean = false
+  }
+
+  /** An extension of rust-analyzer, sent only to clients that opt in. */
+  @JsonNotification("experimental/serverStatus")
+  fun serverStatus(params: ServerStatusParams) {
+    if (params.quiescent) {
+      serverIsReady.complete(Unit)
+    }
+  }
+
   override fun telemetryEvent(obj: Any?) {}
 
   override fun publishDiagnostics(params: PublishDiagnosticsParams) {}

@@ -19,6 +19,7 @@ package org.perses.mimir.lsp
 import com.google.common.collect.ImmutableMap
 import com.google.common.flogger.FluentLogger
 import org.eclipse.lsp4j.ClientCapabilities
+import org.eclipse.lsp4j.DefinitionParams
 import org.eclipse.lsp4j.DidOpenTextDocumentParams
 import org.eclipse.lsp4j.DocumentSymbol
 import org.eclipse.lsp4j.DocumentSymbolCapabilities
@@ -35,6 +36,7 @@ import org.eclipse.lsp4j.TextDocumentClientCapabilities
 import org.eclipse.lsp4j.TextDocumentIdentifier
 import org.eclipse.lsp4j.TextDocumentItem
 import org.eclipse.lsp4j.WorkspaceFolder
+import org.eclipse.lsp4j.jsonrpc.ResponseErrorException
 import org.eclipse.lsp4j.jsonrpc.messages.Either
 import org.eclipse.lsp4j.launch.LSPLauncher
 import org.eclipse.lsp4j.services.LanguageServer
@@ -43,13 +45,14 @@ import org.perses.util.AutoDeletableFolder
 import org.perses.util.DaemonThreadPool
 import org.perses.util.SimpleStack
 import org.perses.util.ktFine
+import org.perses.util.ktWarning
 import org.perses.util.shell.ShellCommandOnPath
 import java.io.Closeable
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import kotlin.io.path.extension
 import kotlin.io.path.readText
 
 /**
@@ -58,6 +61,7 @@ import kotlin.io.path.readText
 class MimirDependencyAnalyzer(
   languageServer: ShellCommandOnPath,
   sourceFile: Path,
+  private val profile: LanguageServerProfile = LanguageServerProfile.forFile(sourceFile),
 ) : Closeable {
   init {
     require(Files.isRegularFile(sourceFile)) {
@@ -97,9 +101,9 @@ class MimirDependencyAnalyzer(
       ).also {
         closer.add(Closeable { DaemonThreadPool.shutdownOrThrow(it) })
       }
+  private val client = MimirLanguageServerClient()
   private val server: LanguageServer =
     run {
-      val client = MimirLanguageServerClient()
       val launcher =
         LSPLauncher
           .Builder<LanguageServer>()
@@ -140,8 +144,13 @@ class MimirDependencyAnalyzer(
       val workspaceFolderUri = isolatedWorkspaceRoot.file.toUri().toString()
       rootUri = workspaceFolderUri
       workspaceFolders = listOf(WorkspaceFolder(workspaceFolderUri, "workspace"))
+      initializationOptions =
+        profile.createInitializationOptions(this@MimirDependencyAnalyzer.sourceFile)
       capabilities =
         ClientCapabilities().apply {
+          if (profile.reportsReadinessViaServerStatus) {
+            experimental = mapOf("serverStatusNotification" to true)
+          }
           textDocument =
             TextDocumentClientCapabilities().apply {
               documentSymbol =
@@ -211,22 +220,23 @@ class MimirDependencyAnalyzer(
       }
 
   init {
-    // TODO(cnsun): use the language kind for the language id.
-    val languageId =
-      when (sourceFile.extension.lowercase()) {
-        "java" -> "java"
-        "c" -> "c"
-        "h" -> "c"
-        "cpp" -> "cpp"
-        "hpp" -> "cpp"
-        else -> "c" // Default to c for now
-      }
     // 3. Open File
     server.textDocumentService.didOpen(
       DidOpenTextDocumentParams(
-        TextDocumentItem(fileUri, languageId, 1, sourceCode),
+        TextDocumentItem(fileUri, profile.languageId, 1, sourceCode),
       ),
     )
+    if (profile.reportsReadinessViaServerStatus) {
+      try {
+        client.serverIsReady.get(READINESS_TIMEOUT_IN_MINUTES, TimeUnit.MINUTES)
+      } catch (e: TimeoutException) {
+        throw IllegalStateException(
+          "The language server ${languageServer.normalizedCommand} did not become ready within " +
+            "$READINESS_TIMEOUT_IN_MINUTES minutes. Is its process alive? ${process.isAlive}",
+          e,
+        )
+      }
+    }
   }
 
   private val semanticTokenProvider =
@@ -236,17 +246,6 @@ class MimirDependencyAnalyzer(
     semanticTokenProvider?.legend?.tokenTypes ?: emptyList<String>()
   private val modifierMapping =
     semanticTokenProvider?.legend?.tokenModifiers ?: emptyList<String>()
-
-  private val interestingTokenTypes =
-    setOf(
-      SemanticTokenType.VARIABLE,
-      SemanticTokenType.PARAMETER,
-      SemanticTokenType.FIELD,
-      SemanticTokenType.FUNCTION,
-      SemanticTokenType.METHOD,
-      // JDTLS often classifies Java fields as "property" in its semantic tokens.
-      SemanticTokenType.PROPERTY,
-    )
 
   private val decodedSemanticTokens: List<LspSemanticToken> =
     if (semanticTokenProvider != null) {
@@ -261,6 +260,8 @@ class MimirDependencyAnalyzer(
             modifierMapping = modifierMapping,
           )
         }
+        // JDT LS reports the type argument in `class A<E> extends B<E>` twice.
+        .distinctBy { it.position }
     } else {
       logger.atInfo().log("Semantic tokens not supported, falling back to documentSymbol...")
       gatherTokensViaDocumentSymbol()
@@ -340,23 +341,17 @@ class MimirDependencyAnalyzer(
       }.build()
 
   private val interestingDecodedSemanticTokens =
-    decodedSemanticTokens.filter { it.type in interestingTokenTypes }
+    decodedSemanticTokens.filter { it.type in profile.interestingTokenTypes }
   private val lexemeFrequencyMap =
     interestingDecodedSemanticTokens
       .groupBy { it.lexeme }
       .map { it.key to it.value.count() }
       .toMap()
 
-  private val isJava = sourceFile.extension.lowercase() == "java"
-
   val interestingDefsOrDecls =
-    interestingDecodedSemanticTokens.filter {
-      if (isJava) {
-        it.isDeclaration || it.isDefinition
-      } else {
-        it.isDefinition && !it.isDeclarationOnlyButNotDefinition
-      }
-    }
+    interestingDecodedSemanticTokens.filter { profile.isDefinition(it) }
+
+  private val definitionPositionsByUsePosition = mutableMapOf<Position, Set<Position>?>()
 
   val defUseMap: Map<LspSemanticToken, List<LspSemanticToken>> = buildDefUseMap()
 
@@ -408,7 +403,18 @@ class MimirDependencyAnalyzer(
             context = ReferenceContext(true)
           },
         )
-    val referenceLocations = future.get(10, TimeUnit.SECONDS) ?: emptyList()
+    // A missing reference only makes the guidance less precise, as the property test still decides on
+    // every deletion. So one failed lookup must not end the reduction.
+    val referenceLocations =
+      try {
+        future.get(10, TimeUnit.SECONDS) ?: emptyList()
+      } catch (e: ExecutionException) {
+        logger.ktWarning { "Failed to find the references of $defToken: ${describe(e)}" }
+        emptyList()
+      } catch (e: TimeoutException) {
+        logger.ktWarning { "Timed out when finding the references of $defToken" }
+        emptyList()
+      }
 
     val result =
       referenceLocations
@@ -440,7 +446,54 @@ class MimirDependencyAnalyzer(
             // exclude declaration, as declaration depends on nothing.
             !referenceToken.isDeclarationOnlyButNotDefinition
         }
-    return result
+    if (!profile.reportsReferencesForOverrideHierarchy ||
+      defToken.type != SemanticTokenType.METHOD
+    ) {
+      return result
+    }
+    return result.filter { referenceToken ->
+      val definitionPositions =
+        definitionPositionsByUsePosition.getOrPut(referenceToken.position) {
+          findDefinitionPositions(referenceToken)
+        }
+      definitionPositions == null || defPosition in definitionPositions
+    }
+  }
+
+  /** Returns null if the lookup failed. */
+  private fun findDefinitionPositions(useToken: LspSemanticToken): Set<Position>? {
+    val future =
+      server.textDocumentService.definition(
+        DefinitionParams(textDocumentIdentifier, useToken.position),
+      )
+    val definitions =
+      try {
+        future.get(10, TimeUnit.SECONDS) ?: return emptySet()
+      } catch (e: ExecutionException) {
+        logger.ktWarning { "Failed to find the definition of $useToken: ${describe(e)}" }
+        return null
+      } catch (e: TimeoutException) {
+        logger.ktWarning { "Timed out when finding the definition of $useToken" }
+        return null
+      }
+    return if (definitions.isLeft) {
+      definitions.left
+        .filter { it.uri == fileUri }
+        .map { it.range.start }
+        .toSet()
+    } else {
+      definitions.right
+        .filter { it.targetUri == fileUri }
+        .map { it.targetSelectionRange.start }
+        .toSet()
+    }
+  }
+
+  private fun describe(e: ExecutionException): String {
+    val responseError = (e.cause as? ResponseErrorException)?.responseError ?: return e.toString()
+    // The data is still JSON-encoded, so the line breaks of a stack trace are escaped.
+    val firstLineOfData = responseError.data?.toString()?.substringBefore("\\n")
+    return "${responseError.message} $firstLineOfData"
   }
 
   fun getLexeme(
@@ -501,5 +554,6 @@ class MimirDependencyAnalyzer(
 
   companion object {
     private val logger = FluentLogger.forEnclosingClass()
+    private const val READINESS_TIMEOUT_IN_MINUTES = 2L
   }
 }

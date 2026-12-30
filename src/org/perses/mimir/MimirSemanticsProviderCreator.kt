@@ -16,21 +16,41 @@
  */
 package org.perses.mimir
 
+import com.google.common.flogger.FluentLogger
+import org.perses.mimir.lsp.LanguageServerProfile
 import org.perses.mimir.lsp.LspSemanticToken
 import org.perses.mimir.lsp.MimirDependencyAnalyzer
+import org.perses.util.ktInfo
 import org.perses.util.shell.ShellCommandOnPath
 import java.nio.file.Path
+import kotlin.time.measureTimedValue
 
 class MimirSemanticsProviderCreator(
   private val languageServer: ShellCommandOnPath,
+  private val profile: LanguageServerProfile,
 ) : AbstractMimirSemanticProviderCreator() {
   override fun computeDefUseMap(
     sourceFilePath: Path,
-  ): Map<LspSemanticToken, List<LspSemanticToken>> =
-    MimirDependencyAnalyzer(
-      languageServer = languageServer,
-      sourceFile = sourceFilePath,
-    ).use { analyzer ->
-      analyzer.defUseMap
+  ): Map<LspSemanticToken, List<LspSemanticToken>> {
+    val (defUseMap, duration) =
+      measureTimedValue {
+        MimirDependencyAnalyzer(
+          languageServer = languageServer,
+          sourceFile = sourceFilePath,
+          profile = profile,
+        ).use { analyzer ->
+          analyzer.defUseMap
+        }
+      }
+    logger.ktInfo {
+      "Mimir language server analysis: server=${languageServer.fileName}, " +
+        "language=${profile.languageId}, millis=${duration.inWholeMilliseconds}, " +
+        "definitions=${defUseMap.size}, references=${defUseMap.values.sumOf { it.size }}"
     }
+    return defUseMap
+  }
+
+  companion object {
+    private val logger = FluentLogger.forEnclosingClass()
+  }
 }

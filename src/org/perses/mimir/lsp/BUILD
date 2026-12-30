@@ -8,6 +8,7 @@ kt_jvm_library(
     name = "lsp",
     srcs = [
         "JavacDependencyAnalyzer.kt",
+        "LanguageServerProfile.kt",
         "LspSemanticToken.kt",
         "MimirDependencyAnalyzer.kt",
         "MimirLanguageServerClient.kt",

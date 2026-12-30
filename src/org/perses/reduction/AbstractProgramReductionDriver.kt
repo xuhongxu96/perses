@@ -30,12 +30,14 @@ import org.perses.grammar.ParseErrorHandling
 import org.perses.grammar.c.LanguageC
 import org.perses.grammar.dyck.AbstractDyckParserFacade
 import org.perses.grammar.java.LanguageJava
+import org.perses.grammar.rust.LanguageRust
 import org.perses.listminimizer.AbstractListMinimizerListener
 import org.perses.listminimizer.ListMinimizerProgressListener
 import org.perses.listminimizer.NullListMinimizerListener
 import org.perses.listminimizer.microbenchmark.ListMinimizationMicrobenchmarkWriter
 import org.perses.mimir.MimirJavacSemanticProviderCreator
 import org.perses.mimir.MimirSemanticsProviderCreator
+import org.perses.mimir.lsp.LanguageServerProfile
 import org.perses.program.AbstractReductionFile
 import org.perses.program.EnumFormatControl
 import org.perses.program.LanguageKind
@@ -1370,7 +1372,10 @@ abstract class AbstractProgramReductionDriver(
       }
       return when (languageKind) {
         LanguageC ->
-          MimirSemanticsProviderCreator(ShellCommandOnPath(mimirFlagGroup.cLanguageServerCmd))
+          MimirSemanticsProviderCreator(
+            ShellCommandOnPath(mimirFlagGroup.cLanguageServerCmd),
+            LanguageServerProfile.C,
+          )
 
         LanguageJava -> {
           if (mimirFlagGroup.javaLanguageServerCmd?.lowercase() == "javac") {
@@ -1378,11 +1383,24 @@ abstract class AbstractProgramReductionDriver(
           } else {
             MimirSemanticsProviderCreator(
               ShellCommandOnPath(mimirFlagGroup.javaLanguageServerCmd!!),
+              LanguageServerProfile.JAVA,
             )
           }
         }
 
-        else -> null
+        LanguageRust ->
+          MimirSemanticsProviderCreator(
+            ShellCommandOnPath(mimirFlagGroup.rustLanguageServerCmd),
+            LanguageServerProfile.RUST,
+          )
+
+        else -> {
+          logger.ktWarning {
+            "Mimir has no language server for ${languageKind.name}. " +
+              "The reduction continues without dependency guidance."
+          }
+          null
+        }
       }
     }
   }

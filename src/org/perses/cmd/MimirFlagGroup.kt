@@ -23,7 +23,7 @@ import org.perses.util.cmd.AbstractCommandLineFlagGroup
 class MimirFlagGroup :
   AbstractCommandLineFlagGroup(
     groupName = "Mimir Reducer Control",
-    hidden = true,
+    hidden = false,
   ) {
   @Parameter(
     names = ["--mimir-node-count-to-use-1by1"],
@@ -59,7 +59,7 @@ class MimirFlagGroup :
     description =
       "The Mimir reduction algorithm to use",
     arity = 1,
-    hidden = true,
+    hidden = false,
     order = 700,
   )
   var mimirReductionAlgorithm = EnumMimirReductionAlgorithm.FINE_DAG_AS_LIST
@@ -88,7 +88,7 @@ class MimirFlagGroup :
     names = ["--mimir-java-language-server-cmd"],
     description = "The command to start the Java language server",
     arity = 1,
-    hidden = true,
+    hidden = false,
     order = 1000,
   )
   var javaLanguageServerCmd: String? = "start_jdtls.sh"
@@ -97,10 +97,19 @@ class MimirFlagGroup :
     names = ["--mimir-c-language-server-cmd"],
     description = "The command to start the C language server",
     arity = 1,
-    hidden = true,
+    hidden = false,
     order = 1100,
   )
   var cLanguageServerCmd = "clangd-18"
+
+  @Parameter(
+    names = ["--mimir-rust-language-server-cmd"],
+    description = "The command to start the Rust language server",
+    arity = 1,
+    hidden = false,
+    order = 1200,
+  )
+  var rustLanguageServerCmd = "rust-analyzer"
 
   override fun validate() {
     require(nodeCountThresholdToUseOneByOne >= 0) {

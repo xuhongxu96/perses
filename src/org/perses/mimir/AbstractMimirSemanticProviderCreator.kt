@@ -25,6 +25,7 @@ import org.perses.reduction.semantics.ISemanticsProviderCreator
 import org.perses.reduction.semantics.SemanticTokenType
 import org.perses.spartree.LexerRuleSparTreeNode
 import org.perses.spartree.SparTree
+import org.perses.util.ktInfo
 import org.perses.util.ktWarning
 import java.nio.file.Path
 
@@ -49,6 +50,9 @@ abstract class AbstractMimirSemanticProviderCreator : ISemanticsProviderCreator 
       DirectedAcyclicGraph<LexerRuleSparTreeNode, DefaultEdge>(DefaultEdge::class.java)
     val semanticTokenTypeMap = mutableMapOf<LexerRuleSparTreeNode, SemanticTokenType>()
 
+    var unmappedDefinitionCount = 0
+    var unmappedReferenceCount = 0
+
     defUseMap.entries.forEach { entry ->
       val defSemanticToken: LspSemanticToken = entry.key
       val defLexNode: LexerRuleSparTreeNode =
@@ -57,6 +61,8 @@ abstract class AbstractMimirSemanticProviderCreator : ISemanticsProviderCreator 
             logger.ktWarning {
               "Cannot find a lexer node for the position ${defSemanticToken.antlrTokenPosition} (lexeme=${defSemanticToken.lexeme})"
             }
+            unmappedDefinitionCount++
+            unmappedReferenceCount += entry.value.size
             return@forEach
           }
 
@@ -76,6 +82,7 @@ abstract class AbstractMimirSemanticProviderCreator : ISemanticsProviderCreator 
               logger.ktWarning {
                 "Cannot find a lexer node for the position ${useSemanticToken.antlrTokenPosition} (lexeme=${useSemanticToken.lexeme})"
               }
+              unmappedReferenceCount++
               return@forEach
             }
 
@@ -115,6 +122,12 @@ abstract class AbstractMimirSemanticProviderCreator : ISemanticsProviderCreator 
           }
         }
       }
+    }
+
+    logger.ktInfo {
+      "Mimir mapping to the spar-tree: definitions=${defUseMap.size}, " +
+        "references=${defUseMap.values.sumOf { it.size }}, " +
+        "unmappedDefinitions=$unmappedDefinitionCount, unmappedReferences=$unmappedReferenceCount"
     }
 
     return MimirSemanticsProvider(

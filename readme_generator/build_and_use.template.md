@@ -131,6 +131,32 @@ grep -q "internal compiler error" log.txt && exit 0   # property holds
 exit 1                                                 # property broken
 ```
 
+#### Dependency-Guided Reduction with Language Servers (Mimir)
+
+Deleting a definition while its uses remain usually breaks the program, so many such queries are
+wasted. Mimir asks an existing [language server](https://microsoft.github.io/language-server-protocol/)
+which names refer to which definitions, and tries to delete a definition together with its uses.
+
+Select it with `--alg mimir`. The language server must be installed and on `PATH`:
+
+| Language | Default server command | Flag to change it |
+| --- | --- | --- |
+| C | `clangd-18` | `--mimir-c-language-server-cmd` |
+| Java | `start_jdtls.sh`, our wrapper around [Eclipse JDT LS](https://github.com/eclipse-jdtls/eclipse.jdt.ls) (see below) | `--mimir-java-language-server-cmd` |
+| Rust | `rust-analyzer` | `--mimir-rust-language-server-cmd` |
+
+For Java, run `benchmark/install_jdk21.sh` and `benchmark/install_jdtls.sh` in a clone of this
+repository, then add `benchmark/binaries` to `PATH`.
+
+```bash
+java -jar perses_deploy.jar --alg mimir --mimir-c-language-server-cmd clangd \
+    --test-script <test-script.sh> --input-file <program file>
+```
+
+For other languages, Perses prints a warning and reduces without this guidance.
+In Rust files, uses inside standard-library macros such as `println!` are not seen by Mimir. Every
+candidate is still checked by the test script, so this can cost queries but not correctness.
+
 #### Live Web Dashboard
 
 Perses can serve a live web dashboard that visualizes a reduction as it runs: the shrinking
