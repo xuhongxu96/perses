@@ -108,5 +108,5 @@ recordingContext:
     \n  nodeCountThresholdToUseOneByOne: 10\n  enableBottomUpReductionAfterMainReductionLoop:\
     \ true\n  bottomUpReductionMaxDepth: 5\n  mimirReductionAlgorithm: \"FINE_DAG_AS_LIST\"\
     \n  enableMimirForRegularNode: true\n  enableMimirDeleteDefWithAllItsConcreteUses:\
-    \ false\n  javaLanguageServerCmd: \"start_jdtls.sh\"\n  clanguageServerCmd: \"\
-    clangd-18\"\n"
+    \ false\n  javaLanguageServerCmd: \"start_jdtls.sh\"\n  rustLanguageServerCmd:\
+    \ \"rust-analyzer\"\n  clanguageServerCmd: \"clangd-18\"\n"

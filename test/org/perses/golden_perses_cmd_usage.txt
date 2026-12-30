@@ -270,6 +270,21 @@ Usage: org.perses.Main [options]
       The maximum number of candidate structures to test for a single subtree.
       Default: 64
 
+[Mimir Reducer Control]  Options:
+    --mimir-reduction-algorithm
+      The Mimir reduction algorithm to use
+      Default: FINE_DAG_AS_LIST
+      Possible Values: [LAYER_BY_LAYER_TOP_DOWN, LAYER_BY_LAYER_TOP_DOWN_PLUS, LAYER_BY_LAYER_BOTTOM_UP, LAYER_BY_LAYER_BOTTOM_UP_PLUS, BOTTOM_LAYER_FIRST_THEN_TOPDOWN_PLUS, DAG_AS_LIST, FINE_DAG_AS_LIST, FINER_DAG_AS_LIST, DFS_DAG]
+    --mimir-java-language-server-cmd
+      The command to start the Java language server
+      Default: start_jdtls.sh
+    --mimir-c-language-server-cmd
+      The command to start the C language server
+      Default: clangd-18
+    --mimir-rust-language-server-cmd
+      The command to start the Rust language server
+      Default: rust-analyzer
+
 [Verbosity]  Options:
     --verbosity
       verbosity of logging

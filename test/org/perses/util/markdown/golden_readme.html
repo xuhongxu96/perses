@@ -155,6 +155,24 @@ timeout -s KILL 10 clang -O2 -c small.c &gt; log.txt 2&gt;&amp;1
 grep -q &quot;internal compiler error&quot; log.txt &amp;&amp; exit 0   # property holds
 exit 1                                                 # property broken
 </code></pre>
+<h4>Dependency-Guided Reduction with Language Servers (Mimir)</h4>
+<p>Deleting a definition while its uses remain usually breaks the program, so many such queries are
+wasted. Mimir asks an existing <a href="https://microsoft.github.io/language-server-protocol/">language server</a>
+which names refer to which definitions, and tries to delete a definition together with its uses.</p>
+<p>Select it with <code>--alg mimir</code>. The language server must be installed and on <code>PATH</code>:</p>
+<p>| Language | Default server command | Flag to change it |
+| --- | --- | --- |
+| C | <code>clangd-18</code> | <code>--mimir-c-language-server-cmd</code> |
+| Java | <code>start_jdtls.sh</code>, our wrapper around <a href="https://github.com/eclipse-jdtls/eclipse.jdt.ls">Eclipse JDT LS</a> (see below) | <code>--mimir-java-language-server-cmd</code> |
+| Rust | <code>rust-analyzer</code> | <code>--mimir-rust-language-server-cmd</code> |</p>
+<p>For Java, run <code>benchmark/install_jdk21.sh</code> and <code>benchmark/install_jdtls.sh</code> in a clone of this
+repository, then add <code>benchmark/binaries</code> to <code>PATH</code>.</p>
+<pre><code class="language-bash">java -jar perses_deploy.jar --alg mimir --mimir-c-language-server-cmd clangd \
+    --test-script &lt;test-script.sh&gt; --input-file &lt;program file&gt;
+</code></pre>
+<p>For other languages, Perses prints a warning and reduces without this guidance.
+In Rust files, uses inside standard-library macros such as <code>println!</code> are not seen by Mimir. Every
+candidate is still checked by the test script, so this can cost queries but not correctness.</p>
 <h4>Live Web Dashboard</h4>
 <p>Perses can serve a live web dashboard that visualizes a reduction as it runs: the shrinking
 token count, the average reduction speed over time, per-reducer statistics, and the history

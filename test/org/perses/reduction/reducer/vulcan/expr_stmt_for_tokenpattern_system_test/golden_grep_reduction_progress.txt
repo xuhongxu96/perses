@@ -147,6 +147,7 @@ mimirFlags:
   enableMimirForRegularNode: false
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
+  rustLanguageServerCmd: "rust-analyzer"
   clanguageServerCmd: "clangd-18"
 
 ------------------------------------------------------------

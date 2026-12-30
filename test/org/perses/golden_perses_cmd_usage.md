@@ -153,6 +153,15 @@ Usage: org.perses.Main [options]
 | `--sfc-subtree-token-count-limit` | Skip a subtree whose token count exceeds this limit: the number of structures of a subtree grows with the number of its reusable pieces. | `64` |
 | `--sfc-candidate-limit` | The maximum number of candidate structures to test for a single subtree. | `64` |
 
+## Mimir Reducer Control
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--mimir-reduction-algorithm` | The Mimir reduction algorithm to use<br>Possible values: `LAYER_BY_LAYER_TOP_DOWN`, `LAYER_BY_LAYER_TOP_DOWN_PLUS`, `LAYER_BY_LAYER_BOTTOM_UP`, `LAYER_BY_LAYER_BOTTOM_UP_PLUS`, `BOTTOM_LAYER_FIRST_THEN_TOPDOWN_PLUS`, `DAG_AS_LIST`, `FINE_DAG_AS_LIST`, `FINER_DAG_AS_LIST`, `DFS_DAG` | `FINE_DAG_AS_LIST` |
+| `--mimir-java-language-server-cmd` | The command to start the Java language server | `start_jdtls.sh` |
+| `--mimir-c-language-server-cmd` | The command to start the C language server | `clangd-18` |
+| `--mimir-rust-language-server-cmd` | The command to start the Rust language server | `rust-analyzer` |
+
 ## Verbosity
 
 | Flag | Description | Default |
