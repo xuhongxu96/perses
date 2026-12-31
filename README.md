@@ -185,6 +185,7 @@ Select it with `--alg mimir`. The language server must be installed and on `PATH
 | C | `clangd-18` | `--mimir-c-language-server-cmd` |
 | Java | `start_jdtls.sh`, our wrapper around [Eclipse JDT LS](https://github.com/eclipse-jdtls/eclipse.jdt.ls) (see below) | `--mimir-java-language-server-cmd` |
 | Rust | `rust-analyzer` | `--mimir-rust-language-server-cmd` |
+| Go | `gopls` | `--mimir-go-language-server-cmd` |
 
 For Java, run `benchmark/install_jdk21.sh` and `benchmark/install_jdtls.sh` in a clone of this
 repository, then add `benchmark/binaries` to `PATH`.

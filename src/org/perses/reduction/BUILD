@@ -367,6 +367,7 @@ kt_jvm_library(
         "//src/org/perses/grammar:tolerant_fallback_facades",
         "//src/org/perses/grammar/c:language_kind",
         "//src/org/perses/grammar/flattokenlist:parser_facade",
+        "//src/org/perses/grammar/go:language_kind",
         "//src/org/perses/grammar/java:language_kind",
         "//src/org/perses/grammar/rust:language_kind",
         "//src/org/perses/listminimizer/microbenchmark:list_minimization_microbenchmark",

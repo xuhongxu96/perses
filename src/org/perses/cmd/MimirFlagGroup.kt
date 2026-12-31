@@ -111,6 +111,15 @@ class MimirFlagGroup :
   )
   var rustLanguageServerCmd = "rust-analyzer"
 
+  @Parameter(
+    names = ["--mimir-go-language-server-cmd"],
+    description = "The command to start the Go language server",
+    arity = 1,
+    hidden = false,
+    order = 1300,
+  )
+  var goLanguageServerCmd = "gopls"
+
   override fun validate() {
     require(nodeCountThresholdToUseOneByOne >= 0) {
       "The node count threshold must be greater than or equal to 0"

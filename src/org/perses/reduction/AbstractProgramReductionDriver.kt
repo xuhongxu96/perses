@@ -29,6 +29,7 @@ import org.perses.grammar.AntlrFailureException
 import org.perses.grammar.ParseErrorHandling
 import org.perses.grammar.c.LanguageC
 import org.perses.grammar.dyck.AbstractDyckParserFacade
+import org.perses.grammar.go.LanguageGo
 import org.perses.grammar.java.LanguageJava
 import org.perses.grammar.rust.LanguageRust
 import org.perses.listminimizer.AbstractListMinimizerListener
@@ -1392,6 +1393,12 @@ abstract class AbstractProgramReductionDriver(
           MimirSemanticsProviderCreator(
             ShellCommandOnPath(mimirFlagGroup.rustLanguageServerCmd),
             LanguageServerProfile.RUST,
+          )
+
+        LanguageGo ->
+          MimirSemanticsProviderCreator(
+            ShellCommandOnPath(mimirFlagGroup.goLanguageServerCmd),
+            LanguageServerProfile.GO,
           )
 
         else -> {

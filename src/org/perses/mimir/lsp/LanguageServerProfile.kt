@@ -28,7 +28,8 @@ enum class LanguageServerProfile(
   val languageId: String,
   /**
    * The protocol leaves it to the server whether a defining occurrence is tagged "definition" or
-   * "declaration". clangd separates the two; JDT LS and rust-analyzer only emit "declaration".
+   * "declaration". clangd separates the two; gopls only emits "definition", and JDT LS and
+   * rust-analyzer only emit "declaration".
    */
   val treatsDeclarationAsDefinition: Boolean,
   /**
@@ -39,6 +40,7 @@ enum class LanguageServerProfile(
   /**
    * JDT LS reports a call as a reference to every method in the override hierarchy of its target, so
    * a call of `ArrayList.size` in one class counts as a use of the unrelated `size` of another one.
+   * gopls does the same between an interface and the types that implement it.
    */
   val reportsReferencesForOverrideHierarchy: Boolean = false,
   additionalTokenTypes: Set<SemanticTokenType> = emptySet(),
@@ -48,6 +50,11 @@ enum class LanguageServerProfile(
   JAVA(
     languageId = "java",
     treatsDeclarationAsDefinition = true,
+    reportsReferencesForOverrideHierarchy = true,
+  ),
+  GO(
+    languageId = "go",
+    treatsDeclarationAsDefinition = false,
     reportsReferencesForOverrideHierarchy = true,
   ),
   RUST(
@@ -92,6 +99,7 @@ enum class LanguageServerProfile(
       when (sourceFile.extension.lowercase()) {
         "java" -> JAVA
         "cpp", "hpp" -> CPP
+        "go" -> GO
         "rs" -> RUST
         else -> C
       }
