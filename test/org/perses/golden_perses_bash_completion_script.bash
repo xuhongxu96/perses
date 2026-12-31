@@ -151,6 +151,7 @@ PERSES_COMPLETION_FLAGS="
 --max-microbenchmarks-to-record=
 --max-slicing-window-size=
 --mimir-c-language-server-cmd=
+--mimir-go-language-server-cmd=
 --mimir-java-language-server-cmd=
 --mimir-reduction-algorithm={LAYER_BY_LAYER_TOP_DOWN,LAYER_BY_LAYER_TOP_DOWN_PLUS,LAYER_BY_LAYER_BOTTOM_UP,LAYER_BY_LAYER_BOTTOM_UP_PLUS,BOTTOM_LAYER_FIRST_THEN_TOPDOWN_PLUS,DAG_AS_LIST,FINE_DAG_AS_LIST,FINER_DAG_AS_LIST,DFS_DAG}
 --mimir-rust-language-server-cmd=

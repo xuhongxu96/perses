@@ -284,6 +284,9 @@ Usage: org.perses.Main [options]
     --mimir-rust-language-server-cmd
       The command to start the Rust language server
       Default: rust-analyzer
+    --mimir-go-language-server-cmd
+      The command to start the Go language server
+      Default: gopls
 
 [Verbosity]  Options:
     --verbosity

@@ -161,6 +161,7 @@ Usage: org.perses.Main [options]
 | `--mimir-java-language-server-cmd` | The command to start the Java language server | `start_jdtls.sh` |
 | `--mimir-c-language-server-cmd` | The command to start the C language server | `clangd-18` |
 | `--mimir-rust-language-server-cmd` | The command to start the Rust language server | `rust-analyzer` |
+| `--mimir-go-language-server-cmd` | The command to start the Go language server | `gopls` |
 
 ## Verbosity
 

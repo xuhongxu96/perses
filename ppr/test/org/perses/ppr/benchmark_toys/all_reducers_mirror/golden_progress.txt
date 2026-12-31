@@ -149,6 +149,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 treeDiffInputFlags:
   groupName: "Inputs"
@@ -775,6 +776,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 listDiffInputFlags:
   groupName: "Inputs"
@@ -981,6 +983,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 listDiffInputFlags:
   groupName: "Inputs"
@@ -1185,6 +1188,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 seedInputFlags:
   groupName: "Inputs"
@@ -4283,6 +4287,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 seedInputFlags:
   groupName: "Inputs"
@@ -6928,6 +6933,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 treeDiffInputFlags:
   groupName: "Inputs"
@@ -7305,6 +7311,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 listDiffInputFlags:
   groupName: "Inputs"
@@ -7511,6 +7518,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 listDiffInputFlags:
   groupName: "Inputs"
@@ -7715,6 +7723,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 seedInputFlags:
   groupName: "Inputs"
@@ -10360,6 +10369,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 seedInputFlags:
   groupName: "Inputs"

@@ -164,7 +164,8 @@ which names refer to which definitions, and tries to delete a definition togethe
 | --- | --- | --- |
 | C | <code>clangd-18</code> | <code>--mimir-c-language-server-cmd</code> |
 | Java | <code>start_jdtls.sh</code>, our wrapper around <a href="https://github.com/eclipse-jdtls/eclipse.jdt.ls">Eclipse JDT LS</a> (see below) | <code>--mimir-java-language-server-cmd</code> |
-| Rust | <code>rust-analyzer</code> | <code>--mimir-rust-language-server-cmd</code> |</p>
+| Rust | <code>rust-analyzer</code> | <code>--mimir-rust-language-server-cmd</code> |
+| Go | <code>gopls</code> | <code>--mimir-go-language-server-cmd</code> |</p>
 <p>For Java, run <code>benchmark/install_jdk21.sh</code> and <code>benchmark/install_jdtls.sh</code> in a clone of this
 repository, then add <code>benchmark/binaries</code> to <code>PATH</code>.</p>
 <pre><code class="language-bash">java -jar perses_deploy.jar --alg mimir --mimir-c-language-server-cmd clangd \

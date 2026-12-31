@@ -151,6 +151,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "start_jdtls.sh"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 listDiffInputFlags:
   groupName: "Inputs"

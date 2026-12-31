@@ -148,6 +148,7 @@ mimirFlags:
   enableMimirDeleteDefWithAllItsConcreteUses: false
   javaLanguageServerCmd: "javac"
   rustLanguageServerCmd: "rust-analyzer"
+  goLanguageServerCmd: "gopls"
   clanguageServerCmd: "clangd-18"
 
 ------------------------------------------------------------
